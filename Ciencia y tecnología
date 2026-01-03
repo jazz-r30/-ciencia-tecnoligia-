@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artículos Tecnológicos Mundiales</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+        header {
+            background: #ff6b6b;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+        h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .language-selector {
+            margin-top: 10px;
+        }
+        button {
+            background: #4ecdc4;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            margin: 0 5px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        button:hover {
+            background: #45b7aa;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .article {
+            background: rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .article h2 {
+            color: #ffd93d;
+            margin-top: 0;
+        }
+        .article p {
+            line-height: 1.6;
+        }
+        .date {
+            font-style: italic;
+            color: #a8e6cf;
+        }
+        .read-more {
+            color: #ffd93d;
+            text-decoration: none;
+        }
+        .read-more:hover {
+            text-decoration: underline;
+        }
+        footer {
+            text-align: center;
+            padding: 10px;
+            background: #ff6b6b;
+            color: #fff;
+        }
+        #loading {
+            text-align: center;
+            font-size: 1.5em;
+            color: #ffd93d;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 id="title">Artículos Tecnológicos Mundiales</h1>
+        <div class="language-selector">
+            <button onclick="setLanguage('es')">Español</button>
+            <button onclick="setLanguage('en')">English</button>
+        </div>
+    </header>
+    <div class="container">
+        <div id="loading">Cargando artículos...</div>
+        <div id="articles-container"></div>
+    </div>
+    <footer>
+        <p id="footer-text">© 2023 Artículos Tecnológicos. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        const translations = {
+            es: {
+                title: "Artículos Tecnológicos Mundiales",
+                loading: "Cargando artículos...",
+                footerText: "© 2023 Artículos Tecnológicos. Todos los derechos reservados."
+            },
+            en: {
+                title: "Global Technology Articles",
+                loading: "Loading articles...",
+                footerText: "© 2023 Technology Articles. All rights reserved."
+            }
+        };
+
+        let currentLang = 'es';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('title').textContent = translations[lang].title;
+            document.getElementById('loading').textContent = translations[lang].loading;
+            document.getElementById('footer-text').textContent = translations[lang].footerText;
+            // Reload articles if needed, but since they are dynamic, we can translate on the fly if possible
+            loadArticles();
+        }
+
+        async function loadArticles() {
+            const apiKey = 'TU_CLAVE_DE_NEWSAPI_AQUI'; // Reemplaza con tu clave real de NewsAPI (obténla en https://newsapi.org/)
+            const url = `https://newsapi.org/v2/everything?q=technology&language=en&sortBy=publishedAt&pageSize=10&apiKey=${apiKey}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                if (data.status === 'ok') {
+                    displayArticles(data.articles);
+                } else {
+                    document.getElementById('articles-container').innerHTML = '<p>Error al cargar artículos. Verifica tu clave API.</p>';
+                }
+            } catch (error) {
+                document.getElementById('articles-container').innerHTML = '<p>Error de conexión. Inténtalo más tarde.</p>';
+            }
+        }
+
+        function displayArticles(articles) {
+            const container = document.getElementById('articles-container');
+            container.innerHTML = '';
+            articles.forEach(article => {
+                const articleDiv = document.createElement('div');
+                articleDiv.className = 'article';
+                articleDiv.innerHTML = `
+                    <h2>${article.title}</h2>
+                    <p class="date">Publicado el ${new Date(article.publishedAt).toLocaleDateString()}</p>
+                    <p>${article.description || 'Descripción no disponible.'}</p>
+                    <a class="read-more" href="${article.url}" target="_blank">Leer más</a>
+                `;
+                container.appendChild(articleDiv);
+            });
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        // Load articles on page load
+        window.onload = loadArticles;
+    </script>
+</body>
+</html>
